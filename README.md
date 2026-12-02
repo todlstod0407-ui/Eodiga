@@ -29,7 +29,7 @@ Supabase 사용 시 `select * from funnel;` 로 단계별 전환 수 확인.
 - **Guide 상세** – 이메일 입력 후 자기소개·추천 장소 공개, 메시지/패스
 - **Chat** – 연락처 필터링 채팅 (Supabase realtime)
 - **Checkout** – 패스 선택 & 예약 (무과금)
-- **Apply** – 대학생 가이드 지원 (한국어). `.ac.kr`/`.edu` 학교 메일의 인증 링크 클릭 → 앱에서 “인증 완료했어요” → DB가 인증 여부를 확인한 뒤에만 지원서 저장 (`school_email_confirmed` + RLS)
+- **Apply** – 대학생 가이드 지원 (한국어). `.ac.kr`/`.edu` 학교 메일로 온 **8자리 코드** 입력 → 인증된 이메일만 지원서 저장 가능 (RLS + `school_email_confirmed`)
 
 ## 실행
 
@@ -47,7 +47,8 @@ npx expo start        # 폰에서 Expo Go로 QR 스캔, 또는 w 로 웹
 2. 대시보드 설정 (SQL로 불가):
    - ✅ **Authentication → Sign In / Providers → Allow anonymous sign-ins** 켜짐
    - ✅ 커스텀 SMTP (Gmail `eodiga.app@gmail.com`)
-   - ⏳ **Authentication → URL Configuration → Site URL** = `https://eodiga-blue.vercel.app` (인증 링크 도착 페이지)
+   - ✅ **Emails → Confirm sign up / Magic link** 템플릿: `{{ .Token }}` 코드 메일 (코드 길이 8자리)
+   - ✅ **URL Configuration → Site URL** = `https://eodiga-blue.vercel.app` (메일 링크를 쓰게 될 경우의 도착 페이지)
 3. `.env.example` → `.env` 복사 후 URL / publishable key 입력
 4. 가이드 승인: `guide_applications` 검토 후 `guides` 에 추가
 5. 펀널 확인: SQL Editor에서 `select * from funnel;`
@@ -68,5 +69,5 @@ src/lib/store.tsx   상태 + Supabase 연동 + 펀널 트래킹
 src/lib/contactFilter.ts  연락처 감지
 src/lib/seed.ts     샘플 가이드 & 패스 요금
 supabase/migrations/  테이블 + RLS + funnel 뷰 + 학교메일 인증 확인
-landing/index.html  인증 링크 도착 페이지 (Vercel: eodiga-blue.vercel.app)
+landing/index.html  이메일 링크 도착 페이지 (Vercel: eodiga-blue.vercel.app, 현재는 코드 방식이라 예비용)
 ```

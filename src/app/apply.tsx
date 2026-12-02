@@ -7,8 +7,9 @@ import { supabase } from '../lib/supabase';
 
 /** Korean university emails end in .ac.kr; .edu covers exchange students. */
 const SCHOOL_EMAIL_RE = /^[^\s@]+@([\w-]+\.)+(ac\.kr|edu)$/i;
-/** Where the confirmation link in the email lands (landing/index.html, deployed on Vercel). */
-const VERIFIED_PAGE_URL = 'https://eodiga-blue.vercel.app';
+/** The project's email OTP is 8 digits (Supabase setting); accept 6–8 in case it changes. */
+const CODE_RE = /^\d{6,8}$/;
+const DEMO_CODE = '12345678';
 
 type Step = 'form' | 'verify' | 'done';
 
@@ -18,6 +19,7 @@ export default function Apply() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [code, setCode] = useState('');
   const [form, setForm] = useState<GuideApplication>({
     name: '',
     schoolEmail: '',
@@ -37,21 +39,18 @@ export default function Apply() {
     form.languages.trim() &&
     form.bio.trim().length >= 20;
 
-  /** Emails a one-time confirmation link to the school address. */
-  const sendLink = async (resend = false) => {
+  /** Emails a one-time code to the school address. */
+  const sendCode = async (resend = false) => {
     setBusy(true);
     setError(null);
     setNotice(null);
     try {
       if (supabase) {
-        const { error } = await supabase.auth.signInWithOtp({
-          email,
-          options: { emailRedirectTo: VERIFIED_PAGE_URL },
-        });
+        const { error } = await supabase.auth.signInWithOtp({ email });
         if (error) throw error;
       }
       setStep('verify');
-      if (resend) setNotice('인증 메일을 다시 보냈어요.');
+      if (resend) setNotice('새 코드를 보냈어요. 가장 최근 메일의 코드를 입력하세요.');
     } catch (e: any) {
       setError(
         e?.status === 429
@@ -63,19 +62,21 @@ export default function Apply() {
     }
   };
 
-  /** After the student clicked the link, confirm it server-side and store the application. */
-  const confirmAndApply = async () => {
+  /** Checks the emailed code, then stores the application (RLS re-checks the email is confirmed). */
+  const verifyAndApply = async () => {
     setBusy(true);
     setError(null);
     setNotice(null);
     try {
       if (supabase) {
-        const { data, error } = await supabase.rpc('school_email_confirmed', { p_email: email });
-        if (error) throw error;
-        if (!data) {
-          setError('아직 인증이 확인되지 않았어요. 메일의 "Confirm email address" 링크를 눌렀는지 확인해 주세요.');
+        const { error } = await supabase.auth.verifyOtp({ email, token: code.trim(), type: 'email' });
+        if (error) {
+          setError('코드가 맞지 않거나 만료됐어요. 메일의 최신 코드를 확인하거나 다시 보내 주세요.');
           return;
         }
+      } else if (code.trim() !== DEMO_CODE) {
+        setError(`데모 모드 인증 코드는 ${DEMO_CODE} 입니다.`);
+        return;
       }
       await submitGuideApplication(form);
       setStep('done');
@@ -135,27 +136,32 @@ export default function Apply() {
               multiline
             />
             {error && <Text style={[s.sub, { color: colors.warn }]}>{error}</Text>}
-            <Button title="학교 이메일 인증하기" disabled={!formValid} loading={busy} onPress={() => sendLink()} />
+            <Button title="학교 이메일 인증하기" disabled={!formValid} loading={busy} onPress={() => sendCode()} />
           </>
         ) : (
           <>
             <Card style={{ gap: 10 }}>
               <Text style={s.h2}>📩 메일함을 확인해 주세요</Text>
               <Text style={s.body}>
-                <Text style={{ fontWeight: '700' }}>{email}</Text> 로 인증 메일을 보냈어요.
+                <Text style={{ fontWeight: '700' }}>{email}</Text> 로 보낸 인증 코드를 입력하세요.
               </Text>
-              <Text style={s.body}>
-                1. 메일의 <Text style={{ fontWeight: '700' }}>“Confirm email address”</Text> 링크를 누르세요{'\n'}
-                2. “인증 완료” 화면이 뜨면 여기로 돌아와 아래 버튼을 누르세요
-              </Text>
-              <Text style={s.sub}>메일이 안 보이면 스팸함을 확인해 주세요. (보낸 사람: Eodiga) 링크는 1시간 동안 유효해요.</Text>
-              {!supabase && <Text style={s.sub}>데모 모드: 바로 버튼을 눌러도 돼요.</Text>}
+              <Text style={s.sub}>메일이 안 보이면 스팸함을 확인해 주세요. (보낸 사람: Eodiga) 코드는 1시간 동안 유효해요.</Text>
+              {!supabase && <Text style={s.sub}>데모 모드: 코드 {DEMO_CODE}</Text>}
             </Card>
+            <Field
+              label="인증 코드"
+              value={code}
+              onChangeText={(v) => setCode(v.replace(/\D/g, ''))}
+              keyboardType="number-pad"
+              maxLength={8}
+              placeholder="00000000"
+              autoComplete="one-time-code"
+            />
             {notice && <Text style={[s.sub, { color: colors.ok }]}>{notice}</Text>}
             {error && <Text style={[s.sub, { color: colors.warn }]}>{error}</Text>}
-            <Button title="인증 완료했어요" loading={busy} onPress={confirmAndApply} />
-            <Button variant="ghost" title="메일 다시 보내기" disabled={busy} onPress={() => sendLink(true)} />
-            <Button variant="ghost" title="이메일 다시 입력" disabled={busy} onPress={() => { setError(null); setStep('form'); }} />
+            <Button title="인증하고 지원하기" disabled={!CODE_RE.test(code.trim())} loading={busy} onPress={verifyAndApply} />
+            <Button variant="ghost" title="코드 다시 보내기" disabled={busy} onPress={() => sendCode(true)} />
+            <Button variant="ghost" title="이메일 다시 입력" disabled={busy} onPress={() => { setError(null); setCode(''); setStep('form'); }} />
           </>
         )}
       </ScrollView>
