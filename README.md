@@ -45,8 +45,8 @@ npx expo start        # 폰에서 Expo Go로 QR 스캔, 또는 w 로 웹
 
 1. 테이블: `supabase/migrations/20261202000000_eodiga_init.sql` (이미 적용됨)
 2. 대시보드 설정 (SQL로 불가):
-   - **Authentication → Sign In / Providers → Allow anonymous sign-ins** 켜기
-   - **Authentication → Emails → Magic Link** 템플릿에 `{{ .Token }}` 넣기 (가이드 6자리 인증코드)
+   - ✅ **Authentication → Sign In / Providers → Allow anonymous sign-ins** 켜짐
+   - ⏳ 가이드 학교 이메일 인증: **커스텀 SMTP**(예: Resend) 연결 필요. Supabase 기본 메일은 팀원에게만 발송되고 템플릿 수정도 불가. SMTP 연결 후 **Emails → Magic link or OTP** 템플릿에 `{{ .Token }}` 추가
 3. `.env.example` → `.env` 복사 후 URL / publishable key 입력
 4. 가이드 승인: `guide_applications` 검토 후 `guides` 에 추가
 5. 펀널 확인: SQL Editor에서 `select * from funnel;`

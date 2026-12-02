@@ -99,7 +99,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setEmail(clean);
       track('email_submit');
       if (supabase) {
-        await supabase.from('waitlist').upsert({ email: clean }, { onConflict: 'email', ignoreDuplicates: true });
+        const { error } = await supabase.from('waitlist').insert({ email: clean });
+        // 23505 = already on the waitlist, which is fine
+        if (error && error.code !== '23505') console.warn('[waitlist] insert failed', error.message);
       }
     },
     [track],
