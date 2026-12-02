@@ -135,7 +135,7 @@ export default function Apply() {
               label={a.bio}
               value={form.bio}
               onChangeText={set('bio')}
-              placeholder="Tell travelers what kind of local experience you'd show them."
+              placeholder="Which real Korea would you show travelers? Your food, places and everyday culture."
               multiline
             />
             {error && <Text style={[s.sub, { color: colors.warn }]}>{error}</Text>}
