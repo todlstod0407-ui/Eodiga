@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Local Buddy",
-    "slug": "local-buddy",
-    "scheme": "localbuddy",
+    "name": "Eodiga",
+    "slug": "eodiga",
+    "scheme": "eodiga",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -10,10 +10,10 @@
     "plugins": ["expo-router"],
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.localbuddy.app"
+      "bundleIdentifier": "com.eodiga.app"
     },
     "android": {
-      "package": "com.localbuddy.app",
+      "package": "com.eodiga.app",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",

@@ -19,7 +19,7 @@ export default function RootLayout() {
         <Stack.Screen name="guide/[id]" options={{ title: '' }} />
         <Stack.Screen name="chat/[id]" options={{ title: 'Chat' }} />
         <Stack.Screen name="checkout" options={{ title: 'Choose your pass', presentation: 'modal' }} />
-        <Stack.Screen name="apply" options={{ title: 'Become a Local Buddy' }} />
+        <Stack.Screen name="apply" options={{ title: 'Become an Eodiga buddy' }} />
       </Stack>
     </StoreProvider>
   );

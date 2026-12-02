@@ -1,4 +1,4 @@
--- Local Buddy MVP schema. Run in the Supabase SQL editor.
+-- Eodiga MVP schema. Run in the Supabase SQL editor.
 -- Requires: Authentication → Providers → "Anonymous sign-ins" enabled,
 --           and Email OTP enabled (for guide school-email verification).
 

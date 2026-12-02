@@ -25,9 +25,12 @@ export default function Explore() {
         contentContainerStyle={{ padding: 16, gap: 12 }}
         ListHeaderComponent={
           <View style={{ gap: 14, marginBottom: 4 }}>
-            {demo && (
-              <Text style={[s.sub, { color: colors.primary }]}>Demo mode · sample data</Text>
-            )}
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' }}>
+              <Text style={{ fontSize: 20, fontWeight: '800', color: colors.primary, letterSpacing: -0.3 }}>
+                Eodiga <Text style={{ fontSize: 14, fontWeight: '600', color: colors.sub }}>어디가</Text>
+              </Text>
+              {demo && <Text style={[s.sub, { color: colors.primary }]}>Demo mode · sample data</Text>}
+            </View>
             <Text style={s.h1}>Find a local friend{'\n'}in Korea 🇰🇷</Text>
             <Text style={[s.body, { color: colors.sub }]}>
               Not a tour guide — a verified Korean student who shows you the places they actually go.
@@ -72,7 +75,7 @@ export default function Explore() {
           <Link href="/apply" asChild>
             <Pressable style={{ paddingVertical: 20 }}>
               <Text style={[s.sub, { textAlign: 'center' }]}>
-                Korean student? <Text style={{ color: colors.primary, fontWeight: '700' }}>Become a Local Buddy →</Text>
+                Korean student? <Text style={{ color: colors.primary, fontWeight: '700' }}>Become an Eodiga buddy →</Text>
               </Text>
             </Pressable>
           </Link>
