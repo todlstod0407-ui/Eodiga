@@ -66,7 +66,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         .channel('my-messages')
         .on(
           'postgres_changes',
-          { event: 'INSERT', schema: 'eodiga', table: 'messages', filter: `traveler_id=eq.${userId}` },
+          { event: 'INSERT', schema: 'public', table: 'messages', filter: `traveler_id=eq.${userId}` },
           (payload) => {
             const m = rowToMessage(payload.new);
             if (m.from === 'guide') setMessages((prev) => [...prev, m]);
