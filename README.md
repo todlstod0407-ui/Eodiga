@@ -41,10 +41,19 @@ npx expo start        # 폰에서 Expo Go로 QR 스캔, 또는 w 로 웹
 환경변수가 없으면 **데모 모드**(샘플 가이드 4명, 메모리 상태, 가이드 자동응답, 인증코드 `123456`).
 
 ### Supabase 연결
-1. Supabase 프로젝트 생성 → SQL Editor에서 `supabase/schema.sql` 실행
-2. Authentication → Providers: **Anonymous sign-ins** 와 **Email(OTP)** 켜기
-3. `.env.example` → `.env` 복사 후 URL/anon key 입력
-4. `guides` 테이블에 승인된 가이드 추가 (`guide_applications` 검토 후)
+여백(yeobaek) Supabase 프로젝트 안의 **`eodiga` 전용 스키마**를 씁니다 (테이블은 분리, 로그인 사용자 목록은 공유).
+
+1. 테이블: `supabase/migrations/20261202000000_eodiga_init.sql` (이미 적용됨)
+2. 대시보드 설정 (SQL로 불가):
+   - **Settings → Data API → Exposed schemas** 에 `eodiga` 추가
+   - **Authentication → Sign In / Providers → Allow anonymous sign-ins** 켜기
+   - **Authentication → Emails → Magic Link** 템플릿에 `{{ .Token }}` 넣기 (가이드 6자리 인증코드)
+3. `.env.example` → `.env` 복사 후 URL / publishable key 입력
+4. 가이드 승인: `guide_applications` 검토 후 `eodiga.guides` 에 추가
+5. 펀널 확인: SQL Editor에서 `select * from eodiga.funnel;`
+
+> ⚠️ `eodiga.guides`의 샘플 가이드 4명(Minji·Junho·Seoyeon·Dohun)은 테스트용입니다. 실제 광고/사용자 받기 전에 꺼 주세요:
+> `update eodiga.guides set active = false where name in ('Minji','Junho','Seoyeon','Dohun');`
 
 ## 다음 단계
 - 가이드용 화면 (받은 메시지 답장 — 현재는 Supabase 대시보드/정책만 준비됨)
@@ -58,5 +67,5 @@ src/app/            Expo Router 화면 (탭: index·chats·me / guide/[id] / cha
 src/lib/store.tsx   상태 + Supabase 연동 + 펀널 트래킹
 src/lib/contactFilter.ts  연락처 감지
 src/lib/seed.ts     샘플 가이드 & 패스 요금
-supabase/schema.sql 테이블 + RLS + funnel 뷰
+supabase/migrations/  eodiga 스키마 테이블 + RLS + funnel 뷰
 ```
