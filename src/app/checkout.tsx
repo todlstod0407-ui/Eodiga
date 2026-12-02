@@ -25,7 +25,7 @@ export default function Checkout() {
         <Text style={{ fontSize: 56, textAlign: 'center' }}>🎉</Text>
         <Text style={[s.h1, { textAlign: 'center' }]}>Your {activePass.plan.title} is reserved</Text>
         <Text style={[s.body, { textAlign: 'center', color: colors.sub }]}>
-          We're onboarding buddies for your dates. You haven't been charged — we'll email you to confirm before any
+          We’re onboarding buddies for your dates. You haven’t been charged — we’ll email you to confirm before any
           payment.
         </Text>
         <Text style={[s.body, { textAlign: 'center' }]}>
@@ -96,7 +96,7 @@ export default function Checkout() {
           }
         }}
       />
-      <Text style={[s.sub, { textAlign: 'center' }]}>No charge today. Full refund if your buddy doesn't show.</Text>
+      <Text style={[s.sub, { textAlign: 'center' }]}>No charge today. Full refund if your buddy doesn’t show.</Text>
     </ScrollView>
   );
 }

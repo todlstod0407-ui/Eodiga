@@ -32,7 +32,7 @@ export default function MyTrip() {
         <Text style={s.h2}>Safety</Text>
         <Text style={s.sub}>✓ Every buddy is verified with a Korean university email</Text>
         <Text style={s.sub}>✓ Share live location during a hangout (coming soon)</Text>
-        <Text style={s.sub}>✓ Full refund if your buddy doesn't show</Text>
+        <Text style={s.sub}>✓ Full refund if your buddy doesn’t show</Text>
       </Card>
 
       <Card style={{ gap: 4 }}>

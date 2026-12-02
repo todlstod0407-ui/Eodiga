@@ -60,7 +60,7 @@ export default function GuideDetail() {
             <Text style={s.body}>{guide.bio}</Text>
           </Card>
           <Card style={{ gap: 8 }}>
-            <Text style={s.h2}>Where I'd take you</Text>
+            <Text style={s.h2}>Where I’d take you</Text>
             {guide.favoriteSpots.map((spot) => (
               <Text key={spot} style={s.body}>
                 • {spot}
@@ -78,9 +78,9 @@ export default function GuideDetail() {
         </>
       ) : (
         <Card style={{ gap: 12 }}>
-          <Text style={s.h2}>See {guide.name}'s full profile</Text>
+          <Text style={s.h2}>See {guide.name}’s full profile</Text>
           <Text style={[s.body, { color: colors.sub }]}>
-            Enter your email to unlock favorite spots and messaging. We'll only use it for your trip.
+            Enter your email to unlock favorite spots and messaging. We’ll only use it for your trip.
           </Text>
           <Field
             label="Email"

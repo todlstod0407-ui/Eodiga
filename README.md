@@ -29,7 +29,7 @@ Supabase 사용 시 `select * from funnel;` 로 단계별 전환 수 확인.
 - **Guide 상세** – 이메일 입력 후 자기소개·추천 장소 공개, 메시지/패스
 - **Chat** – 연락처 필터링 채팅 (Supabase realtime)
 - **Checkout** – 패스 선택 & 예약 (무과금)
-- **Apply** – 대학생 가이드 지원, `.ac.kr`/`.edu` 이메일 OTP 인증 (한국어)
+- **Apply** – 대학생 가이드 지원 (한국어). `.ac.kr`/`.edu` 학교 메일의 인증 링크 클릭 → 앱에서 “인증 완료했어요” → DB가 인증 여부를 확인한 뒤에만 지원서 저장 (`school_email_confirmed` + RLS)
 
 ## 실행
 
@@ -38,7 +38,7 @@ npm install
 npx expo start        # 폰에서 Expo Go로 QR 스캔, 또는 w 로 웹
 ```
 
-환경변수가 없으면 **데모 모드**(샘플 가이드 4명, 메모리 상태, 가이드 자동응답, 인증코드 `123456`).
+환경변수가 없으면 **데모 모드**(샘플 가이드 4명, 메모리 상태, 가이드 자동응답, 학교메일 인증 생략).
 
 ### Supabase 연결
 전용 Supabase 프로젝트 **`eodiga`** (서울 리전, `qhikfwksuqvxtuprounv`).
@@ -46,7 +46,8 @@ npx expo start        # 폰에서 Expo Go로 QR 스캔, 또는 w 로 웹
 1. 테이블: `supabase/migrations/20261202000000_eodiga_init.sql` (이미 적용됨)
 2. 대시보드 설정 (SQL로 불가):
    - ✅ **Authentication → Sign In / Providers → Allow anonymous sign-ins** 켜짐
-   - ⏳ 가이드 학교 이메일 인증: **커스텀 SMTP**(예: Resend) 연결 필요. Supabase 기본 메일은 팀원에게만 발송되고 템플릿 수정도 불가. SMTP 연결 후 **Emails → Magic link or OTP** 템플릿에 `{{ .Token }}` 추가
+   - ✅ 커스텀 SMTP (Gmail `eodiga.app@gmail.com`)
+   - ⏳ **Authentication → URL Configuration → Site URL** = `https://eodiga-blue.vercel.app` (인증 링크 도착 페이지)
 3. `.env.example` → `.env` 복사 후 URL / publishable key 입력
 4. 가이드 승인: `guide_applications` 검토 후 `guides` 에 추가
 5. 펀널 확인: SQL Editor에서 `select * from funnel;`
@@ -66,5 +67,6 @@ src/app/            Expo Router 화면 (탭: index·chats·me / guide/[id] / cha
 src/lib/store.tsx   상태 + Supabase 연동 + 펀널 트래킹
 src/lib/contactFilter.ts  연락처 감지
 src/lib/seed.ts     샘플 가이드 & 패스 요금
-supabase/migrations/  테이블 + RLS + funnel 뷰
+supabase/migrations/  테이블 + RLS + funnel 뷰 + 학교메일 인증 확인
+landing/index.html  인증 링크 도착 페이지 (Vercel: eodiga-blue.vercel.app)
 ```

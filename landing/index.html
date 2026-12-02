@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Eodiga 이메일 인증</title>
+  <style>
+    :root { --bg:#FAFAF7; --card:#fff; --text:#1C1B1F; --sub:#6B6B73; --line:#E7E5E0; --primary:#E8503A; --ok:#1E8E5A; --warn:#B3261E; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg:#141414; --card:#1E1E1E; --text:#F2F2F2; --sub:#A3A3A8; --line:#2C2C2C; }
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:16px;
+           background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif; }
+    .card { width:100%; max-width:420px; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:32px 24px; text-align:center; }
+    .brand { font-weight:800; font-size:20px; color:var(--primary); margin-bottom:24px; }
+    .brand span { font-size:14px; font-weight:600; color:var(--sub); }
+    .icon { font-size:56px; line-height:1; margin-bottom:12px; }
+    h1 { font-size:22px; margin:0 0 12px; }
+    p { margin:0 0 8px; line-height:1.6; color:var(--sub); }
+    .en { font-size:13px; margin-top:16px; }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">Eodiga <span>어디가</span></div>
+
+    <section id="ok">
+      <div class="icon">✅</div>
+      <h1 style="color:var(--ok)">학교 이메일 인증 완료!</h1>
+      <p>이제 Eodiga 앱으로 돌아가서<br /><b style="color:var(--text)">"인증 완료했어요"</b> 버튼을 눌러 주세요.</p>
+      <p class="en">Email verified. Go back to the Eodiga app to finish.</p>
+    </section>
+
+    <section id="err" class="hidden">
+      <div class="icon">⚠️</div>
+      <h1 style="color:var(--warn)">인증 링크가 만료되었어요</h1>
+      <p>링크는 한 번만 쓸 수 있고 1시간 뒤 만료돼요.<br />앱에서 <b style="color:var(--text)">"메일 다시 보내기"</b>를 눌러 주세요.</p>
+      <p class="en">This link is invalid or expired. Request a new one in the app.</p>
+    </section>
+  </main>
+  <script>
+    (function () {
+      var raw = (location.hash || '').slice(1) + '&' + (location.search || '').slice(1);
+      var params = new URLSearchParams(raw);
+      if (params.get('error') || params.get('error_code')) {
+        document.getElementById('ok').classList.add('hidden');
+        document.getElementById('err').classList.remove('hidden');
+      }
+      // Supabase appends a session token to the URL; we don't need it here, so drop it from history.
+      if (location.hash || location.search) history.replaceState(null, '', location.pathname);
+    })();
+  </script>
+</body>
+</html>
