@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { containsContactInfo } from './contactFilter';
 import { GUIDES, PASSES } from './seed';
 import { isDemoMode, supabase } from './supabase';
-import type { FunnelEvent, Guide, Message, PassPlan } from './types';
+import type { FunnelEvent, Guide, Interest, Message, PassPlan } from './types';
 
 type ActivePass = { plan: PassPlan; startedAt: number };
 
@@ -27,6 +27,7 @@ export type GuideApplication = {
   university: string;
   major: string;
   languages: string;
+  interests: Interest[];
   area: string;
   bio: string;
 };
@@ -221,6 +222,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           university: app.university,
           major: app.major,
           languages: app.languages.split(',').map((s) => s.trim()).filter(Boolean),
+          interests: app.interests,
           area: app.area,
           bio: app.bio,
         });

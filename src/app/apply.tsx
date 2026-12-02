@@ -1,16 +1,18 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text } from 'react-native';
-import { Button, Card, colors, Field, s } from '../components/ui';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { Button, Card, Chip, colors, Field, s } from '../components/ui';
 import { usePrefs } from '../lib/prefs';
 import { useStore, type GuideApplication } from '../lib/store';
 import { supabase } from '../lib/supabase';
+import { INTERESTS, type Interest } from '../lib/types';
 
 /** Korean university emails end in .ac.kr; .edu covers exchange students. */
 const SCHOOL_EMAIL_RE = /^[^\s@]+@([\w-]+\.)+(ac\.kr|edu)$/i;
 /** The project's email OTP is 8 digits (Supabase setting); accept 6–8 in case it changes. */
 const CODE_RE = /^\d{6,8}$/;
 const DEMO_CODE = '12345678';
+const MAX_INTERESTS = 3;
 
 type Step = 'form' | 'verify' | 'done';
 
@@ -29,10 +31,17 @@ export default function Apply() {
     university: '',
     major: '',
     languages: '',
+    interests: [],
     area: '',
     bio: '',
   });
-  const set = (k: keyof GuideApplication) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const set = (k: Exclude<keyof GuideApplication, 'interests'>) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const toggleInterest = (i: Interest) =>
+    setForm((f) => {
+      if (f.interests.includes(i)) return { ...f, interests: f.interests.filter((x) => x !== i) };
+      if (f.interests.length >= MAX_INTERESTS) return f;
+      return { ...f, interests: [...f.interests, i] };
+    });
   const email = form.schoolEmail.trim().toLowerCase();
 
   const formValid =
@@ -40,6 +49,7 @@ export default function Apply() {
     SCHOOL_EMAIL_RE.test(email) &&
     form.university.trim() &&
     form.languages.trim() &&
+    form.interests.length > 0 &&
     form.bio.trim().length >= 20;
 
   /** Emails a one-time code to the school address. */
@@ -130,6 +140,14 @@ export default function Apply() {
             <Field label={a.university} value={form.university} onChangeText={set('university')} placeholder={a.universityPh} />
             <Field label={a.major} value={form.major} onChangeText={set('major')} placeholder={a.majorPh} />
             <Field label={a.languages} value={form.languages} onChangeText={set('languages')} placeholder="Korean, English" />
+            <View style={{ gap: 8 }}>
+              <Text style={s.label}>{a.interests}</Text>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {INTERESTS.map((i) => (
+                  <Chip key={i} label={t.interests[i]} active={form.interests.includes(i)} onPress={() => toggleInterest(i)} />
+                ))}
+              </View>
+            </View>
             <Field label={a.area} value={form.area} onChangeText={set('area')} placeholder={a.areaPh} />
             <Field
               label={a.bio}

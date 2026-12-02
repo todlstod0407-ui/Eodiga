@@ -5,15 +5,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar, Card, Chip, colors, s, VerifiedBadge } from '../../components/ui';
 import { useT } from '../../lib/prefs';
 import { useStore } from '../../lib/store';
-import type { Interest } from '../../lib/types';
+import { INTERESTS, type Interest } from '../../lib/types';
 
-const FILTERS: Interest[] = ['Nightlife', 'Local food', 'History', 'Cafés', 'K-culture', 'Countryside', 'Hiking', 'Shopping'];
 
 export default function Explore() {
   const { guides, demo } = useStore();
   const t = useT();
   const [filter, setFilter] = useState<Interest | null>(null);
-  const interest = (i: string) => t.interests[i] ?? i;
+  const interest = (i: string) => t.interests[i as Interest] ?? i;
 
   const list = useMemo(
     () => (filter ? guides.filter((g) => g.interests.includes(filter)) : guides),
@@ -38,7 +37,7 @@ export default function Explore() {
             <Text style={[s.body, { color: colors.sub }]}>{t.explore.subtitle}</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
               <Chip label={t.explore.all} active={!filter} onPress={() => setFilter(null)} />
-              {FILTERS.map((f) => (
+              {INTERESTS.map((f) => (
                 <Chip key={f} label={interest(f)} active={filter === f} onPress={() => setFilter(filter === f ? null : f)} />
               ))}
             </ScrollView>

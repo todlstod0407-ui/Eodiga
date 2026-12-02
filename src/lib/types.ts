@@ -1,12 +1,6 @@
-export type Interest =
-  | 'Nightlife'
-  | 'Local food'
-  | 'History'
-  | 'Countryside'
-  | 'Cafés'
-  | 'K-culture'
-  | 'Hiking'
-  | 'Shopping';
+/** Interest ids are stored in the DB; labels come from i18n `interests`. */
+export const INTERESTS = ['pocha', 'market', 'homefood', 'campus', 'jjimjil', 'tradition', 'kpop', 'outdoors'] as const;
+export type Interest = (typeof INTERESTS)[number];
 
 export type Guide = {
   id: string;

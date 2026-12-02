@@ -3,6 +3,8 @@
  * To launch in English, change DEFAULT_LOCALE to 'en' (users can still switch in the app).
  * Guide-written content (bio, major, area…) is shown as written and not translated.
  */
+import type { Interest } from './types';
+
 export type Locale = 'en' | 'ko';
 export const LOCALES: Locale[] = ['en', 'ko'];
 export const LOCALE_NAMES: Record<Locale, string> = { en: 'English', ko: '한국어' };
@@ -33,15 +35,15 @@ const en = {
     host: 'Buddy mode',
   },
   interests: {
-    Nightlife: 'Nightlife',
-    'Local food': 'Local food',
-    History: 'History',
-    Countryside: 'Countryside',
-    Cafés: 'Cafés',
-    'K-culture': 'K-culture',
-    Hiking: 'Hiking',
-    Shopping: 'Shopping',
-  } as Record<string, string>,
+    pocha: 'Pocha & drinking culture',
+    market: 'Markets & street food',
+    homefood: 'Everyday Korean food',
+    campus: 'Campus life',
+    jjimjil: 'Jjimjilbang & noraebang',
+    tradition: 'Traditional culture',
+    kpop: 'K-pop & what’s trending',
+    outdoors: 'Hiking & Han River',
+  } as Record<Interest, string>,
   badge: { verified: '✓ Student verified', pending: 'Verification pending' },
   explore: {
     title: 'Skip the tourist trail.\nLive the real Korea 🇰🇷',
@@ -118,6 +120,7 @@ const en = {
     major: 'Major',
     majorPh: 'English Interpretation',
     languages: 'Languages (comma separated)',
+    interests: 'What Korean culture can you share? (pick up to 3)',
     area: 'Home area',
     areaPh: 'Hongdae · Yeonnam',
     bio: 'About you (in English, 20+ characters)',
@@ -201,14 +204,14 @@ const ko: Dict = {
     host: '가이드 모드',
   },
   interests: {
-    Nightlife: '나이트라이프',
-    'Local food': '로컬 음식',
-    History: '역사',
-    Countryside: '시골 풍경',
-    Cafés: '카페',
-    'K-culture': 'K-컬처',
-    Hiking: '등산',
-    Shopping: '쇼핑',
+    pocha: '동네 포차·술 문화',
+    market: '시장·길거리 음식',
+    homefood: '집밥·한식 일상',
+    campus: '대학 생활',
+    jjimjil: '찜질방·노래방',
+    tradition: '전통 문화 체험',
+    kpop: 'K-팝·요즘 유행',
+    outdoors: '등산·한강 피크닉',
   },
   badge: { verified: '✓ 학생 인증됨', pending: '인증 대기 중' },
   explore: {
@@ -286,6 +289,7 @@ const ko: Dict = {
     major: '전공',
     majorPh: '영어통번역학',
     languages: '가능한 언어 (쉼표로 구분)',
+    interests: '소개할 수 있는 한국 문화 (최대 3개)',
     area: '주 활동 지역',
     areaPh: '홍대 · 연남',
     bio: '자기소개 (영어로, 20자 이상)',
