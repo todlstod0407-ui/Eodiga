@@ -33,14 +33,14 @@ export default function GuideDetail() {
       <View style={{ alignItems: 'center', gap: 8 }}>
         <Avatar name={guide.name} color={guide.avatarColor} size={96} />
         <Text style={s.h1}>
-          {guide.name}, {guide.age}
+          {guide.age ? `${guide.name}, ${guide.age}` : guide.name}
         </Text>
         <Text style={s.sub}>
           {guide.university} · {guide.major}
         </Text>
         <VerifiedBadge verified={guide.verified} />
         <Text style={s.sub}>
-          ★ {guide.rating.toFixed(1)} · {guide.hangouts} hangouts · 📍 {guide.area}
+          {guide.rating == null ? '✨ New buddy' : `★ ${guide.rating.toFixed(1)} · ${guide.hangouts} hangouts`} · 📍 {guide.area}
         </Text>
       </View>
 
@@ -59,14 +59,16 @@ export default function GuideDetail() {
             <Text style={s.h2}>About me</Text>
             <Text style={s.body}>{guide.bio}</Text>
           </Card>
-          <Card style={{ gap: 8 }}>
-            <Text style={s.h2}>Where I’d take you</Text>
-            {guide.favoriteSpots.map((spot) => (
-              <Text key={spot} style={s.body}>
-                • {spot}
-              </Text>
-            ))}
-          </Card>
+          {guide.favoriteSpots.length > 0 && (
+            <Card style={{ gap: 8 }}>
+              <Text style={s.h2}>Where I’d take you</Text>
+              {guide.favoriteSpots.map((spot) => (
+                <Text key={spot} style={s.body}>
+                  • {spot}
+                </Text>
+              ))}
+            </Card>
+          )}
           <Button title={`Message ${guide.name}`} onPress={() => router.push({ pathname: '/chat/[id]', params: { id: guide.id } })} />
           {!activePass && (
             <Button

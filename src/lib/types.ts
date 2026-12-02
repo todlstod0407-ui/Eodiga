@@ -11,7 +11,7 @@ export type Interest =
 export type Guide = {
   id: string;
   name: string;
-  age: number;
+  age: number | null;
   university: string;
   major: string;
   verified: boolean; // school email verified
@@ -20,7 +20,7 @@ export type Guide = {
   area: string; // home neighbourhood, e.g. "Hongdae"
   bio: string;
   favoriteSpots: string[];
-  rating: number;
+  rating: number | null; // null = new guide, no reviews yet
   hangouts: number; // completed hangouts on the platform
   avatarColor: string;
 };

@@ -29,6 +29,7 @@ Supabase 사용 시 `select * from funnel;` 로 단계별 전환 수 확인.
 - **Guide 상세** – 이메일 입력 후 자기소개·추천 장소 공개, 메시지/패스
 - **Chat** – 연락처 필터링 채팅 (Supabase realtime)
 - **Checkout** – 패스 선택 & 예약 (무과금)
+- **가이드 모드** (`/host`, 한국어) – 학교 이메일 코드 로그인 → 받은 메시지함(실시간, “답장 필요” 표시) → 답장. 여행자가 패스 구매 전이면 가이드 쪽 연락처도 차단
 - **Apply** – 대학생 가이드 지원 (한국어). `.ac.kr`/`.edu` 학교 메일로 온 **8자리 코드** 입력 → 인증된 이메일만 지원서 저장 가능 (RLS + `school_email_confirmed`)
 
 ## 실행
@@ -50,14 +51,19 @@ npx expo start        # 폰에서 Expo Go로 QR 스캔, 또는 w 로 웹
    - ✅ **Emails → Confirm sign up / Magic link** 템플릿: `{{ .Token }}` 코드 메일 (코드 길이 8자리)
    - ✅ **URL Configuration → Site URL** = `https://eodiga-blue.vercel.app` (메일 링크를 쓰게 될 경우의 도착 페이지)
 3. `.env.example` → `.env` 복사 후 URL / publishable key 입력
-4. 가이드 승인: `guide_applications` 검토 후 `guides` 에 추가
+4. 가이드 승인 (SQL Editor):
+   ```sql
+   select id, name, school_email, university, bio, created_at from guide_applications where status = 'pending';
+   select approve_guide_application(<id>);   -- guides 에 프로필 생성 + 승인 처리
+   ```
+   승인된 가이드는 앱 **My trip → 가이드 로그인**에서 학교 이메일 + 코드로 로그인해 받은 메시지에 답장
 5. 펀널 확인: SQL Editor에서 `select * from funnel;`
 
 > ⚠️ `guides`의 샘플 가이드 4명(Minji·Junho·Seoyeon·Dohun)은 테스트용입니다. 실제 광고/사용자 받기 전에 꺼 주세요:
 > `update guides set active = false where name in ('Minji','Junho','Seoyeon','Dohun');`
 
 ## 다음 단계
-- 가이드용 화면 (받은 메시지 답장 — 현재는 Supabase 대시보드/정책만 준비됨)
+- 가이드 프로필 편집 (관심사·추천 장소·나이), 푸시 알림(새 메시지)
 - 실제 결제 (Stripe / 토스페이먼츠) — 가짜 문 데이터로 가격 검증 후
 - 위치 공유·SOS, 후기/평점, 푸시 알림
 - `eas build` 로 TestFlight / 내부 테스트 배포

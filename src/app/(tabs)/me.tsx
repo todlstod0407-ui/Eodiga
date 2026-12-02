@@ -41,6 +41,7 @@ export default function MyTrip() {
       </Card>
 
       <Button variant="ghost" title="I'm a Korean student — become a buddy" onPress={() => router.push('/apply')} />
+      <Button variant="ghost" title="가이드 로그인 (Buddy login)" onPress={() => router.push('/host')} />
     </ScrollView>
   );
 }

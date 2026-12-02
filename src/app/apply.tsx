@@ -95,7 +95,7 @@ export default function Apply() {
         <Text style={[s.body, { textAlign: 'center', color: colors.sub }]}>
           학교 인증이 끝났어요. 프로필 검토 후 24시간 안에 승인 메일을 보내드릴게요.
         </Text>
-        <Button title="확인" onPress={() => router.back()} />
+        <Button title="가이드 모드로 가기" onPress={() => router.replace('/host')} />
       </ScrollView>
     );
   }

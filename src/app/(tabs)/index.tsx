@@ -52,9 +52,9 @@ export default function Explore() {
                 <View style={{ flex: 1, gap: 4 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <Text style={s.h2}>
-                      {g.name}, {g.age}
+                      {g.age ? `${g.name}, ${g.age}` : g.name}
                     </Text>
-                    <Text style={s.sub}>★ {g.rating.toFixed(1)} · {g.hangouts}</Text>
+                    <Text style={s.sub}>{g.rating == null ? '✨ New' : `★ ${g.rating.toFixed(1)} · ${g.hangouts}`}</Text>
                   </View>
                   <Text style={s.sub}>
                     {g.major} · {g.area}
@@ -63,9 +63,11 @@ export default function Explore() {
                   <Text style={[s.sub, { color: colors.text }]} numberOfLines={1}>
                     🗣 {g.languages.join(' · ')}
                   </Text>
-                  <Text style={s.sub} numberOfLines={1}>
-                    {g.interests.join(' · ')}
-                  </Text>
+                  {g.interests.length > 0 && (
+                    <Text style={s.sub} numberOfLines={1}>
+                      {g.interests.join(' · ')}
+                    </Text>
+                  )}
                 </View>
               </Card>
             </Pressable>

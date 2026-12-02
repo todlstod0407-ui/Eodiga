@@ -8,6 +8,8 @@ type ActivePass = { plan: PassPlan; startedAt: number };
 
 type Store = {
   demo: boolean;
+  /** current Supabase user (anonymous traveler or logged-in guide); null in demo mode */
+  userId: string | null;
   guides: Guide[];
   email: string | null;
   activePass: ActivePass | null;
@@ -46,38 +48,95 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const sessionId = useRef(uid()).current;
 
-  // --- Supabase bootstrap: anonymous session + guides from DB -------------
+  const [userId, setUserId] = useState<string | null>(null);
+  const currentUser = useRef<string | null>(null);
+
+  // --- Auth: follow the current session. Travelers get an anonymous one; a guide who
+  // logs in (guide mode) replaces it, and logging out falls back to a fresh anonymous one.
   useEffect(() => {
     if (!supabase) return;
     const sb = supabase;
-    let channel: ReturnType<typeof sb.channel> | null = null;
-    (async () => {
-      const { data: session } = await sb.auth.getSession();
-      const userId = session.session?.user.id ?? (await sb.auth.signInAnonymously()).data.user?.id;
-      const { data } = await sb.from('guides').select('*').eq('active', true);
-      if (data && data.length) setGuides(data.map(rowToGuide));
-      if (!userId) return;
-
-      const { data: history } = await sb.from('messages').select('*').order('created_at');
-      if (history) setMessages(history.map(rowToMessage));
-
-      // guide replies arrive in realtime (RLS limits rows to this traveler)
-      channel = sb
-        .channel('my-messages')
-        .on(
-          'postgres_changes',
-          { event: 'INSERT', schema: 'public', table: 'messages', filter: `traveler_id=eq.${userId}` },
-          (payload) => {
-            const m = rowToMessage(payload.new);
-            if (m.from === 'guide') setMessages((prev) => [...prev, m]);
-          },
-        )
-        .subscribe();
-    })().catch((e) => console.warn('[supabase] bootstrap failed', e));
-    return () => {
-      if (channel) sb.removeChannel(channel);
-    };
+    const ensureAnonymous = () =>
+      sb.auth.signInAnonymously().then(({ error }) => error && console.warn('[auth] anonymous sign-in failed', error.message));
+    sb.auth.getSession().then(({ data }) => {
+      if (data.session) {
+        currentUser.current = data.session.user.id;
+        setUserId(data.session.user.id);
+      }
+      else ensureAnonymous();
+    });
+    const { data: sub } = sb.auth.onAuthStateChange((event, session) => {
+      const next = session?.user.id ?? null;
+      if (currentUser.current !== next) {
+        // a different person is now using the app: drop the previous user's data
+        currentUser.current = next;
+        setMessages([]);
+        setActivePass(null);
+      }
+      setUserId(next);
+      // don't call Supabase inside this callback directly (can deadlock) — defer it
+      if (event === 'SIGNED_OUT') setTimeout(ensureAnonymous, 0);
+    });
+    return () => sub.subscription.unsubscribe();
   }, []);
+
+  // --- Guides list (public)
+  useEffect(() => {
+    if (!supabase) return;
+    supabase
+      .from('guides')
+      .select('*')
+      .eq('active', true)
+      .then(({ data, error }) => {
+        if (error) console.warn('[guides] load failed', error.message);
+        else if (data && data.length) setGuides(data.map(rowToGuide));
+      });
+  }, []);
+
+  // --- Per-user data: chat history, pass, realtime guide replies
+  useEffect(() => {
+    if (!supabase || !userId) return;
+    const sb = supabase;
+    let cancelled = false;
+
+    sb.from('messages')
+      .select('*')
+      .eq('traveler_id', userId)
+      .order('created_at')
+      .then(({ data }) => {
+        if (!cancelled && data) setMessages(data.map(rowToMessage));
+      });
+
+    sb.from('pass_reservations')
+      .select('plan, created_at')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .then(({ data }) => {
+        const row = data?.[0];
+        const plan = row && PASSES.find((p) => p.id === row.plan);
+        if (cancelled || !row || !plan) return;
+        const startedAt = new Date(row.created_at).getTime();
+        if (Date.now() < startedAt + plan.days * 86_400_000) setActivePass({ plan, startedAt });
+      });
+
+    const channel = sb
+      .channel(`traveler-messages-${userId}-${Math.random().toString(36).slice(2)}`)
+      .on(
+        'postgres_changes',
+        { event: 'INSERT', schema: 'public', table: 'messages', filter: `traveler_id=eq.${userId}` },
+        (payload) => {
+          const m = rowToMessage(payload.new);
+          if (m.from === 'guide') setMessages((prev) => (prev.some((x) => x.id === m.id) ? prev : [...prev, m]));
+        },
+      )
+      .subscribe();
+
+    return () => {
+      cancelled = true;
+      sb.removeChannel(channel);
+    };
+  }, [userId]);
 
   const track = useCallback(
     (event: FunnelEvent, props: Record<string, unknown> = {}) => {
@@ -174,6 +233,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Store>(
     () => ({
       demo: isDemoMode,
+      userId,
       guides,
       email,
       activePass,
@@ -184,7 +244,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       sendMessage,
       submitGuideApplication,
     }),
-    [guides, email, activePass, messages, track, submitEmail, reservePass, sendMessage, submitGuideApplication],
+    [userId, guides, email, activePass, messages, track, submitEmail, reservePass, sendMessage, submitGuideApplication],
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
@@ -220,7 +280,7 @@ function rowToGuide(r: any): Guide {
     area: r.area,
     bio: r.bio,
     favoriteSpots: r.favorite_spots ?? [],
-    rating: Number(r.rating ?? 0),
+    rating: r.rating == null ? null : Number(r.rating),
     hangouts: r.hangouts ?? 0,
     avatarColor: r.avatar_color ?? '#AECBFA',
   };
