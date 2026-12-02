@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { containsContactInfo } from './contactFilter';
+import type { Locale } from './i18n';
 import { useStore } from './store';
 import { supabase } from './supabase';
 
@@ -16,8 +17,8 @@ export type GuideMessage = {
 
 export type Thread = { travelerId: string; last: GuideMessage; count: number };
 
-/** Short, stable label for an anonymous traveler. */
-export const travelerLabel = (travelerId: string) => `여행자 ${travelerId.slice(0, 4).toUpperCase()}`;
+/** Short, stable id for an anonymous traveler (shown as e.g. "Traveler 3F2A"). */
+export const shortTravelerId = (travelerId: string) => travelerId.slice(0, 4).toUpperCase();
 
 /**
  * The guide profile linked to the signed-in user, if any.
@@ -155,13 +156,14 @@ export function useTravelerHasPass(travelerId: string | undefined, refreshKey: n
   return hasPass;
 }
 
-/** "오후 3:12" today, "12월 2일" otherwise. */
-export function formatTime(ms: number) {
+/** Time today ("3:12 PM" / "오후 3:12"), otherwise the date. */
+export function formatTime(ms: number, locale: Locale) {
+  const tag = locale === 'ko' ? 'ko-KR' : 'en-US';
   const d = new Date(ms);
   const sameDay = new Date().toDateString() === d.toDateString();
   return sameDay
-    ? d.toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' })
-    : d.toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' });
+    ? d.toLocaleTimeString(tag, { hour: 'numeric', minute: '2-digit' })
+    : d.toLocaleDateString(tag, { month: 'short', day: 'numeric' });
 }
 
 function rowToGuideMessage(r: any): GuideMessage {

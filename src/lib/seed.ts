@@ -68,28 +68,7 @@ export const GUIDES: Guide[] = [
 ];
 
 export const PASSES: PassPlan[] = [
-  {
-    id: 'day',
-    title: 'Day Pass',
-    days: 1,
-    priceUsd: 45,
-    hangouts: '1 hangout (4–5 hours)',
-    perks: ['Verified local buddy', 'Safety check-in & SOS', 'Full refund if no-show'],
-  },
-  {
-    id: 'three',
-    title: '3-Day Pass',
-    days: 3,
-    priceUsd: 119,
-    hangouts: 'Meet as many buddies as you like',
-    perks: ['Everything in Day Pass', 'Meet the same buddy again — no extra cost', 'Travel insurance for every hangout'],
-  },
-  {
-    id: 'week',
-    title: '7-Day Pass',
-    days: 7,
-    priceUsd: 229,
-    hangouts: 'Unlimited hangouts for a week',
-    perks: ['Everything in 3-Day Pass', 'Priority matching', 'Custom itinerary from your buddy'],
-  },
+  { id: 'day', days: 1, priceUsd: 45 },
+  { id: 'three', days: 3, priceUsd: 119 },
+  { id: 'week', days: 7, priceUsd: 229 },
 ];

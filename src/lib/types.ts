@@ -27,11 +27,9 @@ export type Guide = {
 
 export type PassPlan = {
   id: 'day' | 'three' | 'week';
-  title: string;
   days: number;
   priceUsd: number;
-  hangouts: string;
-  perks: string[];
+  // title / hangouts / perks are UI text: see i18n `passes`
 };
 
 export type Message = {

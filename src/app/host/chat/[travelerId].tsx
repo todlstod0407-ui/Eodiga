@@ -3,7 +3,8 @@ import { useRef, useState } from 'react';
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, s } from '../../../components/ui';
-import { formatTime, travelerLabel, useGuideMessages, useTravelerHasPass } from '../../../lib/guideMode';
+import { formatTime, shortTravelerId, useGuideMessages, useTravelerHasPass } from '../../../lib/guideMode';
+import { usePrefs } from '../../../lib/prefs';
 
 export default function GuideChat() {
   const { travelerId, guideId } = useLocalSearchParams<{ travelerId: string; guideId: string }>();
@@ -11,6 +12,7 @@ export default function GuideChat() {
   const thread = messages.filter((m) => m.travelerId === travelerId);
   // re-check the traveler's pass whenever a new message arrives in this thread
   const hasPass = useTravelerHasPass(travelerId, thread.length);
+  const { t, locale } = usePrefs();
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const listRef = useRef<FlatList>(null);
@@ -24,19 +26,19 @@ export default function GuideChat() {
       await reply(travelerId, body, hasPass);
     } catch (e: any) {
       setText(body);
-      setError(`전송 실패: ${e?.message ?? String(e)}`);
+      setError(t.host.sendFailed(e?.message ?? String(e)));
     }
   };
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={['bottom']}>
-      <Stack.Screen options={{ title: travelerLabel(travelerId) }} />
+      <Stack.Screen options={{ title: t.host.traveler(shortTravelerId(travelerId)) }} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
         <View style={{ backgroundColor: hasPass ? colors.okSoft : colors.primarySoft, padding: 12 }}>
           <Text style={[s.sub, { color: colors.text }]}>
             {hasPass
-              ? '✅ 이 여행자는 패스가 있어요. 연락처를 주고받아도 돼요.'
-              : '🔒 여행자가 패스를 구매하기 전에는 전화번호·카톡·인스타 등 연락처가 전송되지 않아요.'}
+              ? t.host.passYes
+              : t.host.passNo}
           </Text>
         </View>
         <FlatList
@@ -61,11 +63,11 @@ export default function GuideChat() {
                   }}
                 >
                   <Text style={{ fontSize: 15, color: m.blocked ? colors.sub : mine ? '#fff' : colors.text }}>
-                    {m.blocked ? '전송되지 않음 — 연락처가 포함된 메시지예요.' : m.text}
+                    {m.blocked ? t.host.blocked : m.text}
                   </Text>
                 </View>
                 <Text style={[s.sub, { fontSize: 11, marginTop: 2 }]}>
-                  {m.blocked ? '패스 구매 후 연락처를 공유할 수 있어요.' : formatTime(m.createdAt)}
+                  {m.blocked ? t.host.blockedHint : formatTime(m.createdAt, locale)}
                 </Text>
               </View>
             );
@@ -76,7 +78,7 @@ export default function GuideChat() {
           <TextInput
             value={text}
             onChangeText={setText}
-            placeholder="답장 쓰기"
+            placeholder={t.host.placeholder}
             placeholderTextColor="#A3A3A8"
             style={{ flex: 1, backgroundColor: colors.bg, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 10, fontSize: 15 }}
             onSubmitEditing={send}
@@ -85,10 +87,10 @@ export default function GuideChat() {
           <Pressable
             onPress={send}
             accessibilityRole="button"
-            accessibilityLabel="보내기"
+            accessibilityLabel={t.host.send}
             style={{ backgroundColor: colors.primary, borderRadius: 20, paddingHorizontal: 16, justifyContent: 'center' }}
           >
-            <Text style={{ color: '#fff', fontWeight: '700' }}>보내기</Text>
+            <Text style={{ color: '#fff', fontWeight: '700' }}>{t.host.send}</Text>
           </Pressable>
         </View>
       </KeyboardAvoidingView>

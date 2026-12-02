@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { useT } from '../lib/prefs';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View, type TextInputProps, type ViewStyle } from 'react-native';
 
 export const colors = {
@@ -73,13 +74,14 @@ export function Avatar({ name, color, size = 56 }: { name: string; color: string
 }
 
 export function VerifiedBadge({ verified }: { verified: boolean }) {
+  const t = useT();
   return verified ? (
     <View style={[s.badge, { backgroundColor: colors.okSoft }]}>
-      <Text style={{ color: colors.ok, fontSize: 12, fontWeight: '600' }}>✓ Student verified</Text>
+      <Text style={{ color: colors.ok, fontSize: 12, fontWeight: '600' }}>{t.badge.verified}</Text>
     </View>
   ) : (
     <View style={[s.badge, { backgroundColor: '#F1F0EC' }]}>
-      <Text style={{ color: colors.sub, fontSize: 12, fontWeight: '600' }}>Verification pending</Text>
+      <Text style={{ color: colors.sub, fontSize: 12, fontWeight: '600' }}>{t.badge.pending}</Text>
     </View>
   );
 }
