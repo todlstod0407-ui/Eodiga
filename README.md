@@ -1,0 +1,62 @@
+# Local Buddy 🇰🇷
+
+한국을 여행하는 외국인과 **검증된 한국 대학생 로컬 친구**를 이어주는 앱 (Expo / React Native MVP).
+
+> 전문 가이드가 아니라, 현지인이 실제로 가는 곳을 보여주는 "친구".
+
+## 핵심 설계: 거래 우회 문제 해결
+
+| 장치 | 구현 |
+|---|---|
+| 건당 수수료 ❌ → **여행 단위 패스** | Day $45 / 3-Day $119 / 7-Day $229. 같은 버디를 또 만나도 추가비용 없음 → 우회할 이유 제거 |
+| 앱 안에서만 얻는 가치 (여행자) | 학교 인증 배지, 노쇼 환불, 안전 체크인 |
+| 앱 안에서만 얻는 가치 (가이드) | 수수료 0%, 만남당 50,000원, 활동 증명서 |
+| 연락처 필터 | 패스 없으면 채팅에서 전화번호·이메일·카톡/인스타 ID 차단. **패스 생기면 해제** (친구로 남는 게 목표) |
+
+## XYZ 가설 검증 (펀널 이벤트)
+
+| 가설 | 이벤트 |
+|---|---|
+| xyz1 이메일 제출해 프로필 확인 | `view_guide` → `email_submit` (프로필 상세는 이메일 입력 후 공개) |
+| xyz2 가입/관심 | `message_sent`, `checkout_view` |
+| xyz3 결제 버튼 클릭 | `pay_click` — **가짜 문(fake door)**: 실제 결제 없이 예약 의사만 기록 |
+| 가이드 공급 가설 | `guide_apply` |
+
+Supabase 사용 시 `select * from funnel;` 로 단계별 전환 수 확인.
+
+## 화면
+- **Explore** – 관심사 필터(나이트라이프·로컬 음식·역사…)로 버디 둘러보기
+- **Guide 상세** – 이메일 입력 후 자기소개·추천 장소 공개, 메시지/패스
+- **Chat** – 연락처 필터링 채팅 (Supabase realtime)
+- **Checkout** – 패스 선택 & 예약 (무과금)
+- **Apply** – 대학생 가이드 지원, `.ac.kr`/`.edu` 이메일 OTP 인증 (한국어)
+
+## 실행
+
+```bash
+npm install
+npx expo start        # 폰에서 Expo Go로 QR 스캔, 또는 w 로 웹
+```
+
+환경변수가 없으면 **데모 모드**(샘플 가이드 4명, 메모리 상태, 가이드 자동응답, 인증코드 `123456`).
+
+### Supabase 연결
+1. Supabase 프로젝트 생성 → SQL Editor에서 `supabase/schema.sql` 실행
+2. Authentication → Providers: **Anonymous sign-ins** 와 **Email(OTP)** 켜기
+3. `.env.example` → `.env` 복사 후 URL/anon key 입력
+4. `guides` 테이블에 승인된 가이드 추가 (`guide_applications` 검토 후)
+
+## 다음 단계
+- 가이드용 화면 (받은 메시지 답장 — 현재는 Supabase 대시보드/정책만 준비됨)
+- 실제 결제 (Stripe / 토스페이먼츠) — 가짜 문 데이터로 가격 검증 후
+- 위치 공유·SOS, 후기/평점, 푸시 알림
+- `eas build` 로 TestFlight / 내부 테스트 배포
+
+## 구조
+```
+src/app/            Expo Router 화면 (탭: index·chats·me / guide/[id] / chat/[id] / checkout / apply)
+src/lib/store.tsx   상태 + Supabase 연동 + 펀널 트래킹
+src/lib/contactFilter.ts  연락처 감지
+src/lib/seed.ts     샘플 가이드 & 패스 요금
+supabase/schema.sql 테이블 + RLS + funnel 뷰
+```
